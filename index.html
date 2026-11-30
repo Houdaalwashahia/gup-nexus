@@ -2861,6 +2861,10 @@ dialog.kp-pres{width:min(1240px,calc(100vw - 24px));max-height:calc(100vh - 24px
 
 .kboard .card[data-tid]{-webkit-user-select:none;user-select:none;touch-action:pan-y}.kboard .card[data-tid] img{-webkit-user-drag:none;pointer-events:none}body.kd-on,body.kd-on *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 
+.kpi-head .kbadge,.kpi-head .lblt{white-space:nowrap}.kpi-head .kdots{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+
+body.kd-on .kboard{align-items:stretch}body.kd-on .kboard .col[data-status]{min-height:100%}
+
 </style>
 
 <a class="skip" href="#mainContent" data-i18n="skip"></a>
@@ -4848,7 +4852,7 @@ const cw=(x,acts,o)=>`<div class="cw">${cardHTML(x,o)}${acts||""}</div>`;
 function kpiCardHTML(k,q){const sh=isShared(k),all=subsOf(k),done=all.filter(x=>x.status==="done").length,w=S.canWrite&&!S.noDb,tms=kTeams(k);
   const kMatch=!q||(k.title||"").toLowerCase().includes(q);const vis=boardSubs(k).filter(x=>kMatch||qOk(x,q));
   const open=vis.filter(x=>isOpenSt(x.status)).sort(ordSort);
-  let h=`<section class="kpi${sh?" shared":""}" data-kid="${esc(k.id)}" aria-labelledby="kt-${esc(k.id)}"><div class="kpi-head"><span class="kbadge${sh?" sh":""}">${esc(t(sh?"kpiShared":"kpiBadge"))}</span><span class="kdots">${(!sh&&TEAMS.includes(S.team))?"":tms.map(x=>`<span class="lblt t-${x}">${esc(t({content:"tshContent",ux:"tshUx",services:"tshServices"}[x]))}</span>`).join("")}</span>${S.present?`<button type="button" class="btn xs primary kpres" data-kpi-pres="${esc(k.id)}" aria-label="${esc(t("kppShow")+": "+k.title)}">🖥️ ${esc(t("kppShow"))}</button>`:""}${w&&canManageKpi(tms)?`<button type="button" class="btn icon ghost sm kedit" data-kpi-edit="${esc(k.id)}" aria-label="${esc(t("editKpi")+": "+k.title)}">${ic(ICON.edit)}</button>`:""}</div>
+  let h=`<section class="kpi${sh?" shared":""}" data-kid="${esc(k.id)}" aria-labelledby="kt-${esc(k.id)}"><div class="kpi-head">${S.team==="shared"?"":`<span class="kbadge${sh?" sh":""}">${esc(t(sh?"kpiShared":"kpiBadge"))}</span>`}<span class="kdots">${(!sh&&TEAMS.includes(S.team))||(S.team==="shared"&&tms.length===TEAMS.length)?"":tms.map(x=>`<span class="lblt t-${x}">${esc(t({content:"tshContent",ux:"tshUx",services:"tshServices"}[x]))}</span>`).join("")}</span>${S.present?`<button type="button" class="btn xs primary kpres" data-kpi-pres="${esc(k.id)}" aria-label="${esc(t("kppShow")+": "+k.title)}">🖥️ ${esc(t("kppShow"))}</button>`:""}${w&&canManageKpi(tms)?`<button type="button" class="btn icon ghost sm kedit" data-kpi-edit="${esc(k.id)}" aria-label="${esc(t("editKpi")+": "+k.title)}">${ic(ICON.edit)}</button>`:""}</div>
   <h3 class="kpi-title" id="kt-${esc(k.id)}" dir="auto">${esc(k.title)}</h3>${k.due?`<div class="kpi-due">${ic(ICON.cal)}<span class="num">${esc(fmtDate(k.due))}</span></div>`:""}`;
   if(sh&&TEAMS.includes(S.team)){const mine=all.filter(x=>x.team===S.team);h+=progRow(t("kpiYours",{t:t(TEAMKEY[S.team]),d:mine.filter(x=>x.status==="done").length,n:mine.length}),mine.filter(x=>x.status==="done").length,mine.length,`var(--c-${S.team})`)}
   h+=progRow(t(sh?"kpiAllN":"kpiProg",{d:done,n:all.length,c:tms.length}),done,all.length,sh?"var(--s-shared)":"var(--s-kpi)");
@@ -6945,11 +6949,12 @@ document.addEventListener("change",async e=>{const sl=e.target.closest&&e.target
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-solo-new]");if(b)openTask(null,{team:TEAMS.includes(S.team)?S.team:(myRost().team||"content"),projectId:S.pid!=="all"?S.pid:"",status:"todo"})});
 /* ================= drag a task between KPI board columns ================= */
 let kd=null;
-function kdCol(x,y){const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest(".kboard .col[data-status]");return c}
+function kdCol(x,y){const el=document.elementFromPoint(x,y);const c=el&&el.closest&&el.closest(".kboard .col[data-status]");if(c)return c;if(!(el&&el.closest&&el.closest(".kboard")))return null;return[...document.querySelectorAll(".kboard .col[data-status]")].find(z=>{const r=z.getBoundingClientRect();return x>=r.left&&x<=r.right})||null}
+function kdAuto(y){const m=70;let v=0;if(y<m)v=-Math.ceil((m-y)/4);else if(y>innerHeight-m)v=Math.ceil((y-(innerHeight-m))/4);if(v)window.scrollBy(0,v)}
 function kdAllowed(x,to){const from=x.status||"todo";if(to==="kpi")return from==="review"||isX(from)?true:from==="done"?canApprove(x):false;if(to==="review")return isOpenSt(from)||isX(from)||(from==="done"&&canApprove(x));if(to==="done")return from!=="done";if(isX(to))return from!==to&&(from!=="done"||canApprove(x));return false}
 function kdStart(){const r=kd.card.getBoundingClientRect(),g=kd.card.cloneNode(true);g.classList.add("kd-ghost");g.removeAttribute("tabindex");g.setAttribute("aria-hidden","true");
   g.style.width=r.width+"px";g.style.left=r.left+"px";g.style.top=r.top+"px";document.body.appendChild(g);kd.g=g;kd.dx=kd.x0-r.left;kd.dy=kd.y0-r.top;kd.card.classList.add("kd-src");kd.active=true;document.body.classList.add("kd-on")}
-function kdMove(x,y){if(!kd||!kd.active)return;kd.g.style.left=(x-kd.dx)+"px";kd.g.style.top=(y-kd.dy)+"px";const c=kdCol(x,y);
+function kdMove(x,y){if(!kd||!kd.active)return;kdAuto(y);kd.g.style.left=(x-kd.dx)+"px";kd.g.style.top=(y-kd.dy)+"px";const c=kdCol(x,y);
   $$(".kboard .col").forEach(z=>{z.classList.remove("kd-ok","kd-no")});if(c){const st=c.dataset.status,ok=kdAllowed(kd.task,st)&&!(st==="kpi"&&isOpenSt(kd.task.status));c.classList.add(ok?"kd-ok":"kd-no")}kd.over=c}
 async function kdEnd(x,y){if(!kd)return;const k=kd;kd=null;clearTimeout(k.timer);if(!k.active)return;suppressClick=true;setTimeout(()=>suppressClick=false,60);
   k.g.remove();k.card.classList.remove("kd-src");document.body.classList.remove("kd-on");$$(".kboard .col").forEach(z=>z.classList.remove("kd-ok","kd-no"));
