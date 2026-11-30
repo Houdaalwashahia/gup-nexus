@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>حجز قاعة الاجتماعات</title>
+<style>
+:root{--bg:#F5F7FC;--card:#fff;--fg:#141B2D;--muted:#5B6478;--line:#DCE2EE;--blue:#1F52CC;--blue2:#123A9E;--free:#E9F7EF;--freeb:#86C9A0;--freet:#14532D;--busy:#EEF0F4;--busyt:#7A8295;--sel:#1F52CC;--err:#B42318}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1422;--card:#171E30;--fg:#E8ECF5;--muted:#A3ACC2;--line:#2C3550;--free:#12301F;--freeb:#2F7A4B;--freet:#B7F0CB;--busy:#1E2538;--busyt:#7E879D;--err:#FF8A80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5}
+header{background:radial-gradient(60% 120% at 70% 10%,rgba(110,160,255,.4),transparent 70%),linear-gradient(225deg,#2A5BD7,#123A9E);color:#fff;padding:22px 20px 56px}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.88}
+.lang{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+main{margin-top:-36px;padding:0 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(20,35,80,.06)}
+h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;min-width:74px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:8px 6px;font:inherit;cursor:pointer;text-align:center}
+.day small{display:block;font-size:12px;color:var(--muted)}.day b{font-size:18px}
+.day[aria-pressed=true]{border-color:var(--sel);background:var(--sel);color:#fff}.day[aria-pressed=true] small{color:#DDE6FF}
+.day.wk{opacity:.6}
+.rooms{display:flex;gap:8px;flex-wrap:wrap}
+.room{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:7px 16px;font:inherit;cursor:pointer}
+.room[aria-pressed=true]{border-color:var(--sel);background:var(--sel);color:#fff}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{border:1.5px solid var(--freeb);background:var(--free);color:var(--freet);border-radius:10px;padding:8px 4px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
+.slot small{display:block;font-size:11.5px;font-weight:500}
+.slot:disabled{border-color:var(--line);background:var(--busy);color:var(--busyt);cursor:not-allowed;font-weight:500}
+.slot.in{background:#DCE6FF;border-color:var(--sel);color:var(--blue2)}
+.slot[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:#fff}
+@media(prefers-color-scheme:dark){.slot.in{background:#1C2A55;color:#C9D7FF}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.f{margin-bottom:12px}
+.sum{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 14px;font-size:15px}
+.go{width:100%;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:700;padding:13px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #9747FF;outline-offset:2px}
+.msg{padding:12px 14px;border-radius:12px;margin-bottom:12px;font-weight:600}
+.msg.err{background:#FDECEA;color:var(--err)}@media(prefers-color-scheme:dark){.msg.err{background:#3A1A1A}}
+.done{text-align:center;padding:30px 18px}.done .big{font-size:54px}
+.muted{color:var(--muted);font-size:14px}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--fg);border-radius:12px;padding:10px 18px;font:inherit;cursor:pointer;margin-top:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}h1{font-size:22px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><h1 id="hT"></h1><p id="hS"></p></div><button type="button" class="lang" id="lang"></button></div></header>
+<main class="wrap">
+  <div id="live" class="sr" aria-live="polite"></div>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+"use strict";
+var URL_="https://fmzijvpxgcuzcngiayoo.supabase.co",KEY="sb_publishable_clWkP2iroYqBvpR5OtSuJw_A6H3BTI4";
+var code=(new URLSearchParams(location.hash.slice(1))).get("c")||"";
+var L=(function(){try{return localStorage.getItem("gbLang")||"ar"}catch(e){return"ar"}})();
+var T={ar:{hT:"حجز قاعة الاجتماعات",hS:"اختر اليوم والقاعة، وشوف الأوقات المتاحة، واحجز مباشرة.",lang:"English",s1:"اختر اليوم",s2:"اختر القاعة",s3:"اختر وقت البداية والمدة",s4:"بيانات الحجز",free:"متاح",busy:"محجوز",past:"انتهى",picked:"اختيارك",dur:"المدة",m30:"نصف ساعة",h1:"ساعة",h15:"ساعة ونصف",h2:"ساعتان",h3:"3 ساعات",h4:"4 ساعات",company:"اسم الشركة",person:"اسمك",title:"موضوع الاجتماع (اختياري)",book:"احجز القاعة",pick:"اختر وقتاً متاحاً أولاً",sum:"{r} · {d} · من {s} إلى {e}",ok:"تم الحجز",okS:"حجزك مسجّل، ويظهر لفريق البوابة في التقويم.",again:"حجز آخر",loading:"جاري تحميل الأوقات…",noRooms:"لا توجد قاعات متاحة للحجز حالياً.",noCode:"الرابط غير مكتمل. اطلب الرابط الصحيح من فريق البوابة.",e_code:"رابط الحجز غير صالح أو تم إيقافه. تواصل مع فريق البوابة.",e_busy:"هذا الوقت انحجز قبل لحظات. اختر وقتاً آخر.",e_time:"الوقت غير مسموح. الحجز من 7 صباحاً إلى 8 مساءً، وبحد أقصى 4 ساعات.",e_date:"التاريخ غير مسموح. يمكن الحجز حتى 60 يوماً قادمة.",e_past:"هذا الوقت مضى.",e_who:"اكتب اسم الشركة واسمك.",e_limit:"اكتمل عدد حجوزات الشركات لهذا اليوم. اختر يوماً آخر.",e_net:"تعذّر الاتصال. تحقق من الإنترنت وحاول مرة أخرى.",e_room:"القاعة غير موجودة.",e_format:"بيانات غير صحيحة.",overlap:"المدة تتداخل مع حجز آخر. اختر مدة أقصر.",days:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],mon:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],today:"اليوم",am:"ص",pm:"م",freeN:"{n} وقت متاح"},
+en:{hT:"Book the meeting room",hS:"Pick a day and room, see what's free, and book right away.",lang:"عربي",s1:"Pick a day",s2:"Pick a room",s3:"Pick a start time and duration",s4:"Your details",free:"Free",busy:"Booked",past:"Past",picked:"Your pick",dur:"Duration",m30:"30 minutes",h1:"1 hour",h15:"1.5 hours",h2:"2 hours",h3:"3 hours",h4:"4 hours",company:"Company name",person:"Your name",title:"Meeting subject (optional)",book:"Book the room",pick:"Pick a free time first",sum:"{r} · {d} · {s} – {e}",ok:"Booked",okS:"Your booking is saved and shows on the portal team's calendar.",again:"Book another",loading:"Loading times…",noRooms:"No rooms are available to book right now.",noCode:"This link is incomplete. Ask the portal team for the right link.",e_code:"This booking link is not valid or has been turned off. Contact the portal team.",e_busy:"Someone just booked this time. Pick another.",e_time:"Time not allowed. Bookings run 7 am – 8 pm, up to 4 hours.",e_date:"Date not allowed. You can book up to 60 days ahead.",e_past:"This time has passed.",e_who:"Enter the company name and your name.",e_limit:"Company bookings for this day are full. Pick another day.",e_net:"Couldn't connect. Check the internet and try again.",e_room:"Room not found.",e_format:"Invalid details.",overlap:"That duration overlaps another booking. Pick a shorter one.",days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],today:"Today",am:"am",pm:"pm",freeN:"{n} free times"}};
+function t(k,v){var s=T[L][k];if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
+var S={rooms:[],busy:[],today:"",date:"",room:"",start:"",dur:60,done:null,err:"",loading:true};
+function hm(s){var p=s.split(":");return(+p[0])*60+(+p[1])}
+function mh(m){var h=Math.floor(m/60),n=m%60;return(h<10?"0":"")+h+":"+(n<10?"0":"")+n}
+function nice(s){var m=hm(s),h=Math.floor(m/60),n=m%60,ap=h<12?t("am"):t("pm"),h12=h%12||12;return h12+":"+(n<10?"0":"")+n+" "+ap}
+function addD(iso,n){var d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function dObj(iso){return new Date(iso+"T12:00:00Z")}
+function fmtD(iso){var d=dObj(iso);return t("days")[d.getUTCDay()]+" "+d.getUTCDate()+" "+t("mon")[d.getUTCMonth()]}
+function nowMin(){var z=new Date(Date.now()+4*3600e3);return z.getUTCHours()*60+z.getUTCMinutes()}
+async function rpc(fn,args){var r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(args)});if(!r.ok)throw new Error("http");return r.json()}
+async function load(){S.loading=true;paint();
+  try{var from=S.today||new Date(Date.now()+4*3600e3).toISOString().slice(0,10);var r=await rpc("guest_slots",{p_code:code,p_from:from,p_days:15});
+    if(!r||!r.ok){S.err=t("e_"+((r&&r.err)||"code"));S.fatal=true}else{S.rooms=r.rooms||[];S.busy=r.busy||[];S.today=r.today;if(!S.date){var d=S.today;for(var i=0;i<7;i++){var w=dObj(d).getUTCDay();if(w!==5&&w!==6)break;d=addD(d,1)}S.date=d}if(!S.room&&S.rooms[0])S.room=S.rooms[0].id}
+  }catch(e){S.err=t("e_net")}S.loading=false;paint()}
+function busyOn(){return S.busy.filter(function(b){return b.roomId===S.room&&b.date===S.date})}
+function isFree(s,e){return !busyOn().some(function(b){return s<hm(b.end)&&e>hm(b.start)})}
+function slotState(m){if(S.date===S.today&&m<nowMin())return"past";return isFree(m,m+30)?"free":"busy"}
+function paint(){
+  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";document.title=t("hT");
+  $("hT").textContent=t("hT");$("hS").textContent=t("hS");$("lang").textContent=t("lang");
+  var a=$("app");
+  if(!code){a.innerHTML='<div class="card"><div class="msg err" role="alert">'+esc(t("noCode"))+'</div></div>';return}
+  if(S.loading){a.innerHTML='<div class="card"><p class="muted">'+esc(t("loading"))+'</p></div>';return}
+  if(S.fatal){a.innerHTML='<div class="card"><div class="msg err" role="alert">'+esc(S.err)+'</div></div>';return}
+  if(S.done){var d=S.done;a.innerHTML='<div class="card done"><div class="big" aria-hidden="true">✅</div><h2 style="justify-content:center" tabindex="-1" id="okH">'+esc(t("ok"))+'</h2><p>'+esc(t("sum",{r:d.r,d:fmtD(d.d),s:nice(d.s),e:nice(d.e)}))+'</p><p class="muted">'+esc(t("okS"))+'</p><button type="button" class="ghost" id="again">'+esc(t("again"))+'</button></div>';$("okH").focus();return}
+  if(!S.rooms.length){a.innerHTML='<div class="card"><p>'+esc(t("noRooms"))+'</p></div>';return}
+  var days="";for(var i=0;i<15;i++){var iso=addD(S.today,i),w=dObj(iso).getUTCDay(),dd=dObj(iso);days+='<button type="button" class="day'+(w===5||w===6?" wk":"")+'" data-d="'+iso+'" aria-pressed="'+(iso===S.date)+'"><small>'+esc(i===0?t("today"):t("days")[w])+'</small><b>'+dd.getUTCDate()+'</b><small>'+esc(t("mon")[dd.getUTCMonth()])+'</small></button>'}
+  var rooms=S.rooms.length>1?'<section class="card" aria-labelledby="s2"><h2 id="s2"><span class="n">2</span>'+esc(t("s2"))+'</h2><div class="rooms" role="group" aria-labelledby="s2">'+S.rooms.map(function(r){return'<button type="button" class="room" data-r="'+esc(r.id)+'" aria-pressed="'+(r.id===S.room)+'">'+esc(r.name)+'</button>'}).join("")+'</div></section>':"";
+  var sl="",nf=0,st=S.start?hm(S.start):-1,en=st+S.dur;
+  for(var m=7*60;m<18*60;m+=30){var s=slotState(m);if(s==="free")nf++;var picked=m===st,inr=st>=0&&m>st&&m<en;sl+='<button type="button" class="slot'+(inr?" in":"")+'" data-s="'+mh(m)+'" '+(s!=="free"?"disabled ":"")+'aria-pressed="'+picked+'">'+esc(nice(mh(m)))+'<small>'+esc(picked?t("picked"):t(s))+'</small></button>'}
+  var durs=[[30,"m30"],[60,"h1"],[90,"h15"],[120,"h2"],[180,"h3"],[240,"h4"]];
+  var ok=S.start&&isFree(st,en)&&en<=20*60;
+  var rn=(S.rooms.filter(function(r){return r.id===S.room})[0]||{}).name||"";
+  var n2=S.rooms.length>1?3:2;
+  a.innerHTML=(S.err?'<div class="msg err" role="alert">'+esc(S.err)+'</div>':"")+
+  '<section class="card" aria-labelledby="s1"><h2 id="s1"><span class="n">1</span>'+esc(t("s1"))+'</h2><div class="days" role="group" aria-labelledby="s1">'+days+'</div></section>'+rooms+
+  '<section class="card" aria-labelledby="s3"><h2 id="s3"><span class="n">'+n2+'</span>'+esc(t("s3"))+'</h2><p class="legend"><span><i style="background:var(--free);border:1.5px solid var(--freeb)"></i>'+esc(t("free"))+'</span><span><i style="background:var(--busy);border:1.5px solid var(--line)"></i>'+esc(t("busy"))+'</span><span><i style="background:var(--sel)"></i>'+esc(t("picked"))+'</span><span>· '+esc(t("freeN",{n:nf}))+'</span></p><div class="slots" role="group" aria-labelledby="s3">'+sl+'</div>'+
+  '<div class="f" style="margin-top:14px;max-width:260px"><label for="dur">'+esc(t("dur"))+'</label><select id="dur">'+durs.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===S.dur?" selected":"")+'>'+esc(t(x[1]))+'</option>'}).join("")+'</select></div>'+(S.start&&!ok?'<div class="msg err" role="alert">'+esc(t("overlap"))+'</div>':"")+'</section>'+
+  '<section class="card" aria-labelledby="s4"><h2 id="s4"><span class="n">'+(n2+1)+'</span>'+esc(t("s4"))+'</h2><div class="row"><div class="f"><label for="co">'+esc(t("company"))+'</label><input id="co" maxlength="80" autocomplete="organization" value="'+esc(S.co!=null?S.co:store("gbCo"))+'"></div><div class="f"><label for="pe">'+esc(t("person"))+'</label><input id="pe" maxlength="80" autocomplete="name" value="'+esc(S.pe!=null?S.pe:store("gbPe"))+'"></div></div><div class="f"><label for="ti">'+esc(t("title"))+'</label><input id="ti" maxlength="120" value="'+esc(S.ti||"")+'"></div>'+
+  '<div class="sum" aria-live="polite">'+esc(ok?t("sum",{r:rn,d:fmtD(S.date),s:nice(S.start),e:nice(mh(en))}):t("pick"))+'</div><button type="button" class="go" id="go"'+(ok?"":" disabled")+'>'+esc(t("book"))+'</button></section>';
+}
+function $(id){return document.getElementById(id)}
+document.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.id==="lang"){L=L==="ar"?"en":"ar";store("gbLang",L);paint();return}
+  if(b.dataset.d){S.date=b.dataset.d;S.start="";S.err="";paint();return}
+  if(b.dataset.r){S.room=b.dataset.r;S.start="";S.err="";paint();return}
+  if(b.dataset.s){S.start=b.dataset.s;S.err="";var fit=S.dur;while(fit>30&&!isFree(hm(S.start),hm(S.start)+fit))fit-=30;S.dur=fit;paint();var x=document.querySelector('[data-s="'+S.start+'"]');if(x)x.focus();$("live").textContent=t("picked")+": "+nice(S.start);return}
+  if(b.id==="again"){S.done=null;S.start="";S.ti="";load();return}
+  if(b.id==="go"){var co=$("co").value.trim(),pe=$("pe").value.trim(),ti=$("ti").value.trim();if(co.length<2||pe.length<2){S.err=t("e_who");paint();return}
+    store("gbCo",co);store("gbPe",pe);b.disabled=true;var en=mh(hm(S.start)+S.dur);
+    try{var r=await rpc("guest_book",{p_code:code,p_room:S.room,p_date:S.date,p_start:S.start,p_end:en,p_company:co,p_person:pe,p_title:ti});
+      if(r&&r.ok){S.done={r:(S.rooms.filter(function(x){return x.id===S.room})[0]||{}).name||"",d:S.date,s:S.start,e:en};S.busy.push({roomId:S.room,date:S.date,start:S.start,end:en});S.err="";paint()}
+      else{S.err=t("e_"+((r&&r.err)||"format"));if(r&&r.err==="busy"){S.start="";await load();return}paint()}
+    }catch(x){S.err=t("e_net");paint()}}
+});
+document.addEventListener("input",function(e){var k={co:"co",pe:"pe",ti:"ti"}[e.target.id];if(k)S[k]=e.target.value});
+document.addEventListener("change",function(e){if(e.target.id==="dur"){S.dur=+e.target.value;paint();var d=$("dur");if(d)d.focus()}});
+load();
+})();
+</script>
+</body>
+</html>
