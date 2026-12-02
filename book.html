@@ -126,6 +126,8 @@ document.addEventListener("click",async function(e){var b=e.target.closest("butt
     }catch(x){S.err=t("e_net");paint()}}
 });
 document.addEventListener("input",function(e){var k={co:"co",pe:"pe",ti:"ti"}[e.target.id];if(k)S[k]=e.target.value});
+async function quiet(){if(!code||S.done||S.fatal||S.loading||document.hidden)return;try{var r=await rpc("guest_slots",{p_code:code,p_from:S.today,p_days:15});if(r&&r.ok){var before=JSON.stringify(S.busy);S.busy=r.busy||[];S.rooms=r.rooms||S.rooms;if(JSON.stringify(S.busy)!==before){if(S.start&&!isFree(hm(S.start),hm(S.start)+S.dur)){S.start="";S.err=t("e_busy")}var co=$("co"),pe=$("pe"),ti=$("ti");if(co)S.co=co.value;if(pe)S.pe=pe.value;if(ti)S.ti=ti.value;var f=document.activeElement&&document.activeElement.id;paint();if(f&&$(f))$(f).focus()}}}catch(e){}}
+setInterval(quiet,20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)quiet()});
 document.addEventListener("change",function(e){if(e.target.id==="dur"){S.dur=+e.target.value;paint();var d=$("dur");if(d)d.focus()}});
 load();
 })();
