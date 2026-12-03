@@ -6336,7 +6336,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest||!e.target.clos
 /* request edits on the shared report: bell notice + an email to each head and the director */
 function rfEditPeople(){const ro2=roster();return DIR.filter(p=>{const r=ro2[(p.email||"").toLowerCase()]||{};return p.id!==S.me&&(r.director||(r.lead&&TEAMS.includes(r.team)))}).map(p=>{const r=ro2[(p.email||"").toLowerCase()]||{};return{p,team:r.team,dir:!!r.director}})}
 function rfAskEdit(btn){const key=btn.dataset.rfKey,ppl=rfEditPeople();if(!ppl.length){toast(t("rfNoHeads"),true);return}
-  let d=$("#rfReqDlg");if(!d){d=document.createElement("dialog");d.id="rfReqDlg";d.className="dlg";d.setAttribute("aria-labelledby","rfReqT");document.body.appendChild(d)}
+  let d=$("#rfReqDlg");if(!d){d=document.createElement("dialog");d.id="rfReqDlg";d.setAttribute("aria-labelledby","rfReqT");document.body.appendChild(d)}
   const who=ppl.map(o=>`<li>${esc(o.p.name||o.p.email)} <span class="muted">— ${esc(o.dir?t("rfReqDir"):t("rfReqHeadOf",{t:t(TEAMKEY[o.team]||"")}))}</span></li>`).join("");
   d.style.width="min(560px,calc(100vw - 24px))";
   d.innerHTML=`<form class="dlg" method="dialog"><div class="dlg-head"><h2 id="rfReqT">${rxI("send")} ${esc(t("rfReqT"))}</h2><button type="button" class="btn icon ghost x" id="rfReqX" aria-label="${esc(t("close"))}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
