@@ -121,7 +121,7 @@ document.addEventListener("click",async function(e){var b=e.target.closest("butt
   if(b.id==="go"){var co=$("co").value.trim(),pe=$("pe").value.trim(),ti=$("ti").value.trim();if(co.length<2||pe.length<2){S.err=t("e_who");paint();return}
     store("gbCo",co);store("gbPe",pe);b.disabled=true;var en=mh(hm(S.start)+S.dur);
     try{var r=await rpc("guest_book",{p_code:code,p_room:S.room,p_date:S.date,p_start:S.start,p_end:en,p_company:co,p_person:pe,p_title:ti});
-      if(r&&r.ok){S.done={r:(S.rooms.filter(function(x){return x.id===S.room})[0]||{}).name||"",d:S.date,s:S.start,e:en};S.busy.push({roomId:S.room,date:S.date,start:S.start,end:en});S.err="";paint()}
+      if(r&&r.ok){if(r.id)fetch(URL_+"/functions/v1/send-invite",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({kind:"guestbooking",bookingId:r.id,siteUrl:location.href.replace(/[^/]*$/,"")})}).catch(function(){});S.done={r:(S.rooms.filter(function(x){return x.id===S.room})[0]||{}).name||"",d:S.date,s:S.start,e:en};S.busy.push({roomId:S.room,date:S.date,start:S.start,end:en});S.err="";paint()}
       else{S.err=t("e_"+((r&&r.err)||"format"));if(r&&r.err==="busy"){S.start="";await load();return}paint()}
     }catch(x){S.err=t("e_net");paint()}}
 });
