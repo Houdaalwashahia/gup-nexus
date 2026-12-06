@@ -602,7 +602,13 @@ html.ds{--font:"Tajawal","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans
 body,button,input,select,textarea,.btn{font-family:var(--font)}
 body{font-variant-numeric:tabular-nums}
 /* hero becomes a page header, not a card */
-.hm-hero,.hm-hero.panel{background:transparent!important;border:0!important;padding:0!important;margin:0 0 22px!important;border-radius:0}
+.hm-hero:not(.mw-hero),.hm-hero.panel:not(.mw-hero){background:transparent!important;border:0!important;padding:0!important;margin:0 0 22px!important;border-radius:0}
+/* «مساحتي» keeps its welcome banner in the GUP blue */
+.hm-hero.mw-hero{background:#2A5BD7!important;color:#fff;border:0!important;padding:22px 24px!important;margin:0 0 22px!important;border-radius:var(--r-m);position:relative}
+.hm-hero.mw-hero .hm-hl h1{color:#fff!important}
+.hm-hero.mw-hero .hm-hl p,.hm-hero.mw-hero .bd-sub{color:rgba(255,255,255,.9)!important}
+.hm-hero.mw-hero .govmark{display:flex}
+.hm-hero.mw-hero .mw-ps,.hm-hero.mw-hero .pres-pick{color:#fff}
 .hm-hero .hm-hl h1{font-size:var(--fs-2xl);font-weight:800;color:var(--navy)}
 .hm-hero .hm-hl p{color:var(--muted);max-width:72ch}
 .hm-hero .govmark{display:none}
