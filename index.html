@@ -3061,6 +3061,32 @@ html[dir="ltr"] .sidebar .nav-item[aria-current="page"]{box-shadow:inset 2px 0 0
 .drop strong{font-weight:500}
 #filesMeta{align-items:center}
 #filesMeta .fm-tog{margin-inline-start:auto}
+/* head & director boards: facts row instead of four big tiles */
+.xb-stats{display:flex!important;flex-wrap:wrap;gap:0!important;grid-template-columns:none!important;
+  border-top:1px solid var(--skin-rule);border-bottom:1px solid var(--skin-rule);margin:10px 0 16px!important;background:transparent}
+.xb-st{flex:1 1 160px;background:transparent!important;border:0!important;border-inline-start:1px solid var(--skin-rule-2)!important;
+  border-radius:0!important;padding:12px 18px!important;box-shadow:none!important;color:inherit!important}
+.xb-st:first-child{border-inline-start:0!important;padding-inline-start:0!important}
+.xb-st small{font-size:var(--fs-xs);color:var(--muted);order:1}
+.xb-st b{font-size:var(--fs-xl);font-weight:800;color:var(--navy)!important;line-height:1.15;order:0}
+.xb-st span,.xb-st.hero span,.xb-st.hero small{font-size:var(--fs-xs);color:var(--muted)!important;order:2}
+.xb-st.hero small{order:1}
+.xb-st.hero b{color:var(--navy)!important}
+.xb-st.bad b{color:var(--bad,#B42318)!important}
+.xb-st.warn b{color:var(--warn,#B45309)!important}
+/* section-head header: one tidy row, no tinted block */
+.hx{background:var(--surface)!important;border:1px solid var(--skin-rule)!important;border-inline-start:0!important;
+  border-top:3px solid var(--tc)!important;border-radius:var(--r-m)!important;padding:16px 18px!important;margin-bottom:14px!important}
+.hx-av{width:46px!important;height:46px!important;font-size:var(--fs-l)!important;border-radius:var(--r-s)!important}
+.hx-id h1{font-size:var(--fs-xl)!important;color:var(--navy)}
+.hx-hi{font-size:var(--fs-xs);color:var(--muted)}
+.hx-ring{width:64px!important;height:64px!important;margin-inline-start:auto}
+.hx-stats{gap:4px 0!important;border-top:1px solid var(--skin-rule-2);padding-top:10px;font-size:var(--fs-sm)!important}
+.hx-stats>span{padding:0 14px;border-inline-start:1px solid var(--skin-rule-2)}
+.hx-stats>span:first-child{border:0;padding-inline-start:0}
+.hx-stats b{color:var(--navy);font-weight:800;font-size:var(--fs-l)}
+.hx-rp{margin-top:4px}
+.xb-grid.g2{gap:16px}
 /* page header */
 .view-title h1{font-size:var(--fs-2xl);font-weight:800;color:var(--navy);letter-spacing:-.01em}
 .view-title .meta-line{max-width:72ch}
@@ -6767,14 +6793,15 @@ function rxDlgCard(per,boss,n){const map=rxDlgMap(per),ids=Object.keys(map),wr=S
    ${ids.length?`<ul class="rx-dlg-list">${rows}</ul>`:`<p class="muted">${esc(t("rxDlgNone"))}</p>`}
    ${wr?`<button type="button" class="btn" id="rxDlgAdd">${rxI("plus")} ${esc(t(boss?"rxDlgAdd":"rxDlgAddh"))}</button>`:""}</section>`}
 function rxAskDlg(){const per=S.rptPer,boss=rxIsBoss(),myTm=rxMyTeam(),ro2=roster(),map=rxDlgMap(per);
-  const ppl=DIR.filter(p=>p.id!==S.me&&p.name&&!map[p.id]&&(boss||((ro2[(p.email||"").toLowerCase()]||{}).team===myTm)));
+  const ppl=DIR.filter(p=>p.name&&!map[p.id]&&(p.id===S.me?boss:(boss||((ro2[(p.email||"").toLowerCase()]||{}).team===myTm))))
+      .sort((a,b)=>(b.id===S.me)-(a.id===S.me));
   if(!ppl.length){toast(t("rfNoHeads"),true);return}
   let d=$("#rxDlgDlg");if(!d){d=document.createElement("dialog");d.id="rxDlgDlg";d.setAttribute("aria-labelledby","rxDlgDT");document.body.appendChild(d)}
   d.style.width="min(520px,calc(100vw - 24px))";
   const scopes=boss?[["all",t("rxDlgAll")],...RX_TEAMS.map(tm=>[tm,t("rxDlgTeam",{t:t(TEAMKEY[tm])})])]:[[myTm,t("rxDlgTeam",{t:t(TEAMKEY[myTm])})]];
   d.innerHTML=`<form class="dlg" method="dialog"><div class="dlg-head"><h2 id="rxDlgDT">${rxI("user")||""} ${esc(t(boss?"rxDlgT":"rxDlgTh"))}</h2><button type="button" class="btn icon ghost x" id="rxDlgX" aria-label="${esc(t("close"))}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
    <div class="dlg-body"><p class="hint" style="margin:0 0 10px">${esc(t(boss?"rxDlgS":"rxDlgSh"))}</p>
-   <label class="field"><span>${esc(t("rxDlgWho"))}</span><select class="input" id="rxDlgWho"><option value="">${esc(t("rxDlgPick"))}</option>${ppl.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></label>
+   <label class="field"><span>${esc(t("rxDlgWho"))}</span><select class="input" id="rxDlgWho"><option value="">${esc(t("rxDlgPick"))}</option>${ppl.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.id===S.me?" — "+esc(t("rxDlgMe")):""}</option>`).join("")}</select></label>
    <label class="field"><span>${esc(t("rxDlgScope"))}</span><select class="input" id="rxDlgScope">${scopes.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select></label>
    <label class="chk"><input type="checkbox" id="rxDlgSend"> ${esc(t("rxDlgCanSend"))}</label>
    <div class="err" id="rxDlgErr" role="alert"></div></div>
