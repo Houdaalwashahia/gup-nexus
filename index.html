@@ -575,15 +575,72 @@ var team = {
 };
 
 var caps = { db: db, user: user, assets: assets, downloads: downloads, api: api, team: team };
+
+/* تنبيه تقادم النسخة الاحتياطية — يراه المشرفون وحدهم */
+async function bkBanner(){
+  try {
+    var own = false;
+    try { own = await user.isOwner(); } catch(e){ return; }
+    if (!own) return;
+    var rec = null;
+    try { rec = await db.doc("settings/backup").get(); } catch(e){}
+    var at = rec && (rec.at || (rec.data && rec.data.at));
+    var days = at ? Math.floor((Date.now() - new Date(at).getTime()) / 864e5) : null;
+    var host = document.getElementById("bkWarn");
+    if (days !== null && days < 7) { if (host) host.remove(); return; }
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "bkWarn"; host.setAttribute("role","status");
+      host.style.cssText = "margin:10px 12px;padding:10px 12px;border-radius:var(--r-m);"
+        + "background:var(--warn-soft);color:var(--warn);font-size:var(--fs-sm);"
+        + "display:flex;gap:8px;align-items:center;justify-content:space-between";
+      var foot = document.querySelector(".site-foot");
+      if (foot && foot.parentNode) foot.parentNode.insertBefore(host, foot); else document.body.appendChild(host);
+    }
+    host.textContent = days === null
+      ? "لم تُؤخذ نسخة احتياطية بعد."
+      : "آخر نسخة احتياطية قبل " + days + " يوماً.";
+    var go = document.createElement("button");
+    go.type = "button"; go.className = "btn sm"; go.textContent = "خذ نسخة الآن";
+    go.addEventListener("click", function(){ var t = document.getElementById("nxBackup"); if (t) t.click(); });
+    host.appendChild(go);
+  } catch(e) {}
+}
+setTimeout(function(){ bkBanner(); }, 4000);
 document.addEventListener("click", async function(e){
   var b = e.target.closest && e.target.closest("#nxBackup"); if (!b) return;
   b.disabled = true;
+  var lbl = b.textContent;
+  b.textContent = "جارٍ أخذ النسخة\u2026";
   try {
+    /* 1) كل سجلات المنصة */
     var all = [], from = 0;
     for (;;) { var r = await sb.from(TABLE).select("collection,id,data,updated_at").range(from, from + 999); if (r.error) throw r.error; all = all.concat(r.data); if (r.data.length < 1000) break; from += 1000; }
+    /* 2) الأعضاء وأدوارهم — بدونهم لا يستطيع أحد الدخول بعد الاسترجاع */
+    var mem = [];
+    try { mem = await team.list(); } catch(e2) { mem = [{ error: String(e2 && e2.message || e2) }]; }
+    /* 3) فهرس ملفات المكتبة: الاسم والحجم والتاريخ */
+    var files = [];
+    try {
+      var fl = await sb.storage.from("files").list("", { limit: 1000 });
+      if (!fl.error) files = (fl.data || []).map(function(f){
+        return { name: f.name, size: (f.metadata || {}).size || null, updated: f.updated_at || null };
+      });
+    } catch(e3) {}
     var day = new Date().toISOString().slice(0, 10);
-    await downloads.save({ filename: "gup-nexus-backup-" + day + ".json", data: new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), rows: all }, null, 2)], { type: "application/json" }) });
-  } catch(err) { console.error(err); }
+    var payload = { exportedAt: new Date().toISOString(), counts: { rows: all.length, members: mem.length, files: files.length },
+                    rows: all, members: mem, files: files };
+    await downloads.save({ filename: "gup-nexus-backup-" + day + ".json",
+      data: new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }) });
+    /* 4) سجّل التاريخ ليظهر التنبيه متى تقادمت النسخة */
+    try { await db.doc("settings/backup").set({ at: new Date().toISOString(), by: myEmail, rows: all.length }); } catch(e4) {}
+    try { bkBanner(); } catch(e5) {}
+    if (typeof toast === "function") toast("حُفظت النسخة: " + all.length + " سجلاً و" + mem.length + " عضواً و" + files.length + " ملفاً");
+  } catch(err) {
+    console.error(err);
+    if (typeof toast === "function") toast("تعذّر أخذ النسخة الاحتياطية. حاول مرة أخرى.", true);
+  }
+  b.textContent = lbl;
   b.disabled = false;
 });
 window.nexusData = { use: async function(name){ await ready; return caps[name] || null; } };
