@@ -5979,30 +5979,48 @@ function tpPeople(){try{
   return (DIR||[]).filter(x=>{const g=ro[String(x.email||"").toLowerCase()];
     return g && (wide || (r.team && g.team===r.team))});
 }catch(e){return []}}
+function tpScopeIds(){try{
+  const r=myRost(),ro=roster(),wide=!!S.isAdmin||!!r.director;
+  const ok=new Set();
+  for(const x of (DIR||[])){const g=ro[String(x.email||"").toLowerCase()];
+    if(g&&(wide||(r.team&&g.team===r.team)))ok.add(x.id)}
+  return ok;
+}catch(e){return new Set()}}
+function tpTotal(){try{
+  const r=myRost(),ro=roster(),wide=!!S.isAdmin||!!r.director;
+  let n=0; for(const k in ro){const g=ro[k]||{}; if(wide||(r.team&&g.team===r.team))n++}
+  return n;
+}catch(e){return 0}}
 function tpDeputy(uid){try{return asgActive().find(a=>a.by===uid)||null}catch(e){return null}}
 function tpHTML(){try{
-  const ppl=tpPeople(); if(ppl.length<2) return "";
-  const out=[]; let avail=0;
-  for(const x of ppl){
-    const st=(typeof presOf==="function")?presOf(x.id):null;
-    const ok=!st||st.k==="avail";
-    if(ok) avail++;
-    const dep=tpDeputy(x.id);
-    if(!ok||dep) out.push({x,st:ok?null:st,dep});
-  }
-  out.sort((a,b)=>(a.st.k==="leave"?0:1)-(b.st.k==="leave"?0:1));
+  const T=todayStr(), ids=tpScopeIds(), wideOpen=ids.size===0;
+  const seen=new Map();
+  const add=id=>{if(!id)return;if(!wideOpen&&!ids.has(id))return;if(!seen.has(id))seen.set(id,{id})};
+  for(const l of (S.leaves||[])) if(l&&l.id&&leaveOf(l.id,T)) add(l.id);
+  for(const pz of (S.presence||[])) if(pz&&pz.id&&pz.day===T&&pz.st&&pz.st!=="avail") add(pz.id);
+  for(const a of (function(){try{return asgActive()}catch(e){return []}})()) add(a&&a.by);
+  const total=tpTotal();
+  const out=[...seen.values()].map(o=>{
+    const st=(typeof presOf==="function")?presOf(o.id):null;
+    return {id:o.id,st:(st&&st.k!=="avail")?st:null,dep:tpDeputy(o.id),lo:leaveOf(o.id,T)};
+  });
+  out.sort((a,b)=>((a.lo?0:1)-(b.lo?0:1)));
+  const avail=total?Math.max(0,total-out.filter(o=>o.lo||o.st).length):0;
+  const cnt=total?`<span class="tp-cnt">${esc(t("tpCount",{a:avail,n:total}))}</span>`:"";
   const lbl=!out.length?t("tpAllIn"):out.length===1?t("tpOut1"):t("tpOutN",{n:out.length});
-  const rows=out.length?out.map(({x,st,dep})=>{
-    const lv=!!st&&st.k==="leave", lo=lv?leaveOf(x.id):null;
-    const sTxt=st?(lv?t("tpOff"):t(st.l)):t("tpCovered");
-    return `<div class="tp-row"><span class="tp-av">${esc((x.name||"?").trim().charAt(0))}</span>
-      <span class="tp-nm"><b dir="auto">${esc(x.name||"")}</b>
-        <span class="tp-st"><i class="tp-d ${st?(lv?"tp-off":"tp-away"):"tp-cov"}" aria-hidden="true"></i>${esc(sTxt)}${(()=>{const u=(lo&&lo.to)||(dep&&dep.until);return u?" \u00B7 "+esc(t("tpUntil",{d:fmtDate(u)})):""})()}</span></span>
+  const rows=out.length?out.map(({id,st,dep,lo})=>{
+    const nm=dirName(id)||"", lv=!!lo;
+    const sTxt=lv?t("tpOff"):(st?t(st.l):t("tpCovered"));
+    const u=(lo&&lo.to)||(dep&&dep.until)||"";
+    return `<div class="tp-row"><span class="tp-av">${esc((nm||"?").trim().charAt(0))}</span>
+      <span class="tp-nm"><b dir="auto">${esc(nm)}</b>
+        <span class="tp-st"><i class="tp-d ${lv?"tp-off":st?"tp-away":"tp-cov"}" aria-hidden="true"></i>${esc(sTxt)}${u?" \u00B7 "+esc(t("tpUntil",{d:fmtDate(u)})):""}</span></span>
       ${dep?`<span class="tp-sub">\u21C4 ${esc(t("tpDeputy",{n:dirName(dep.to)||""}))}</span>`:""}</div>`;
   }).join(""):`<p class="tp-none">${esc(t("tpNoneOut"))}</p>`;
   return `<details class="tp-det${out.length?" tp-has":""}"><summary class="btn">\u{1F465} ${esc(lbl)}</summary>
-    <div class="tp-pop"><div class="tp-top"><h2>${esc(t("tpT"))}</h2><span class="tp-cnt">${esc(t("tpCount",{a:avail,n:ppl.length}))}</span></div>${rows}</div></details>`;
+    <div class="tp-pop"><div class="tp-top"><h2>${esc(t("tpT"))}</h2>${cnt}</div>${rows}</div></details>`;
 }catch(e){try{console.warn("tpHTML",e)}catch(_){} return ""}}
+
 function renderHome(){const w=$("#homeWrap");if(!w)return;if(!S.hmMonth)S.hmMonth=todayStr().slice(0,7);const T=todayStr(),me=S.me,r=myRost(),hr=new Date().getHours(),first=(meP().name||"").split(" ")[0];
   const all=mineItems(me),open=all.filter(i=>!i.done),late=open.filter(i=>i.due&&i.due<T),todayI=open.filter(i=>i.due===T),prog=open.filter(i=>i.st==="progress"),rev=open.filter(i=>i.st==="review"),wkAgo=dPlus(-7),doneWk=all.filter(i=>i.done&&(i.doneAt||"").slice(0,10)>=wkAgo),doneAll=all.filter(i=>i.done);
   const pct=all.length?Math.round(doneAll.length/all.length*100):0,apN=(()=>{try{return canTeamView()?apprCats().reduce((s,c)=>s+(+c[3]||0),0):(S.approvals||[]).filter(a=>a.by===me&&a.status!=="approved"&&a.status!=="rejected").length}catch(e){return 0}})();
