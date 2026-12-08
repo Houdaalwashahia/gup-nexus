@@ -512,7 +512,7 @@ var api = {
   },
   sendAssign: async function(id){
     var site = location.origin && location.origin !== "null" ? (location.origin + location.pathname.replace(/[^/]*$/, "")) : "";
-    var r = await sb.functions.invoke("send-invite", { body: { kind: "assign", assignId: id, siteUrl: site } });
+    var r = await sb.functions.invoke("send-assign", { body: { assignId: id, siteUrl: site } });
     if (r.error || !r.data || r.data.error) throw fail(r.error || (r.data && r.data.error) || "send_failed");
     return r.data;
   },
