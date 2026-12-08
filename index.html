@@ -3195,10 +3195,12 @@ html[dir="rtl"] .nav-item[aria-current="page"],html[dir="rtl"] .nav-item.active{
 }
 
 /* تكليف المهام */
-.asg-card{display:flex;flex-direction:column;gap:12px}
-.asg-top h2{margin:0;font-size:var(--fs-lg)}
-.asg-top .muted{margin:4px 0 0;font-size:var(--fs-sm)}
-.asg-new{width:100%;justify-content:center}
+.asg-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.asg-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.asg-ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.asg-top h2{margin:0;font-size:var(--fs-md)}
+.asg-top .muted{font-size:var(--fs-xs)}
+.asg-new{white-space:nowrap;flex:none}
 .asg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .asg-li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .asg-li .grow{flex:1;min-width:0}
@@ -7379,9 +7381,11 @@ function asgCardHTML(){
       ${mine&&S.canWrite?`<button type="button" class="btn icon xs ghost" data-asg-stop="${esc(a.id)}" aria-label="${esc(t("asgStop"))}" title="${esc(t("asgStop"))}">${rxI?rxI("trash"):"×"}</button>`:""}</li>`;
   }).join("");
   return `<section class="card asg-card" aria-labelledby="asgH">
-    <div class="asg-top"><div><h2 id="asgH">${esc(t("asgT"))}</h2><p class="muted">${esc(t("asgS"))}</p></div></div>
-    ${S.canWrite?`<button type="button" class="btn primary asg-new" id="asgNew">${esc(t("asgNew"))}</button>`:""}
-    ${rows.length?`<ul class="asg-list">${li}</ul>`:`<p class="muted asg-empty">${esc(t("asgNone"))}</p>`}
+    <div class="asg-top">
+      <div class="asg-ttl"><h2 id="asgH">${esc(t("asgT"))}</h2><span class="muted">${esc(t("asgS"))}</span></div>
+      ${S.canWrite?`<button type="button" class="btn sm asg-new" id="asgNew">${esc(t("asgNew"))}</button>`:""}
+    </div>
+    ${rows.length?`<ul class="asg-list">${li}</ul>`:""}
   </section>`;
 }
 /* نافذة التكليف */
