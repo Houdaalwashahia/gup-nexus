@@ -5642,8 +5642,8 @@ function renderMyTeam(){const w=$("#mtWrap");if(!canTeamView()){w.innerHTML=`<di
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.mt)return;S.mtOpen=S.mtOpen||new Set();if(d.open)S.mtOpen.add(d.dataset.mt);else S.mtOpen.delete(d.dataset.mt)},true);
 document.addEventListener("input",e=>{if(e.target.id==="mtFind"){S.mtFind=e.target.value.trim();render()}});
 document.addEventListener("change",e=>{if(e.target.id==="mtTeam"){S.mtTeam=e.target.value;S.mtOpen=new Set();render()}else if(e.target.id==="mtSort"){S.mtSort=e.target.value;render()}});
+document.addEventListener("click",e=>{const bh=e.target.closest&&e.target.closest("#rpBhfGo");if(!bh)return;const sel2=document.getElementById("rpBhf");if(!sel2)return;S.rptPer=curPeriod();openRpSend(curPeriod(),sel2.value)});
 document.addEventListener("click",async e=>{if(!e.target.closest||!e.target.closest("#mtWrap"))return;const a=e.target.closest("[data-mt-all]");if(a){S.mtOpen=new Set(a.dataset.mtAll==="1"?[...$$("#mtWrap [data-mt]")].map(d=>d.dataset.mt):[]);render();return}
-  const bh=e.target.closest("#rpBhfGo");if(bh){const sel2=document.getElementById("rpBhf");if(sel2){S.rptPer=curPeriod();openRpSend(curPeriod(),sel2.value)}return}
   const s2=e.target.closest("[data-rp-send2]");if(s2){S.rptPer=curPeriod();openRpSend(curPeriod(),s2.dataset.rpSend2);return;try{}catch(er){toast(t("errSave"),true)}return}
   const ok=e.target.closest("[data-rp-ok]");if(ok){S.rptPer=curPeriod();busy(ok,true);try{await rpAct(curPeriod(),ok.dataset.rpOk,"approved")}catch(er){toast(t("errSave"),true)}return}
   const bk=e.target.closest("[data-rp-back]");if(bk){S.rptPer=curPeriod();openRv(bk.dataset.rpBack);return}
