@@ -3195,12 +3195,7 @@ html[dir="rtl"] .nav-item[aria-current="page"],html[dir="rtl"] .nav-item.active{
 }
 
 /* تكليف المهام */
-.asg-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
-.asg-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.asg-ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
-.asg-top h2{margin:0;font-size:var(--fs-md)}
-.asg-top .muted{font-size:var(--fs-xs)}
-.asg-new{white-space:nowrap;flex:none}
+.asg-rp{margin-bottom:10px}.asg-rp .hx-rp-l{white-space:nowrap}.asg-rp .btn.sm{margin-inline-start:auto;white-space:nowrap}.asg-none{color:var(--muted)}.asg-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:var(--fs-xs);background:var(--surface-2);border:1px solid var(--line);max-width:100%}.asg-chip.asg-soon{background:var(--warn-bg,var(--surface-2));border-color:var(--warn)}.asg-chip b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22ch}.asg-x{border:0;background:none;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px;color:inherit;opacity:.7}.asg-x:hover{opacity:1}
 .asg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .asg-li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .asg-li .grow{flex:1;min-width:0}
@@ -7371,22 +7366,19 @@ function asgCardHTML(){
   const mine=asgByMe(),on=asgToMe(),rows=[];
   for(const a of mine) rows.push({a,mine:true});
   for(const a of on) rows.push({a,mine:false});
-  const li=rows.map(({a,mine})=>{
+  const chips=rows.map(({a,mine})=>{
     const d=asgDaysLeft(a),
       cls=d<=1?"asg-soon":"asg-ok",
       lbl=d===0?t("asgToday"):d===1?t("asgTomorrow"):t("asgDays",{n:d}),
       who=mine?t("asgIGave",{n:dirName(a.to)||""}):t("asgIGot",{n:dirName(a.by)||""}),
       what=a.kind==="all"?t("asgNTasks",{n:asgTaskIds(a).length}):(taskTitle(asgTaskIds(a)[0])||t("asgOneTask"));
-    return `<li class="asg-li"><div class="grow"><b dir="auto">${esc(who)}</b><span class="muted"> — ${esc(what)}</span></div>
-      <span class="asg-chip ${cls}">${esc(lbl)}</span>
-      ${mine&&S.canWrite?`<button type="button" class="btn icon xs ghost" data-asg-stop="${esc(a.id)}" aria-label="${esc(t("asgStop"))}" title="${esc(t("asgStop"))}">${rxI?rxI("trash"):"×"}</button>`:""}</li>`;
+    return `<span class="asg-chip ${cls}" title="${esc(who+" — "+what)}"><b dir="auto">${esc(who)}</b> · ${esc(lbl)}`+
+      (mine&&S.canWrite?`<button type="button" class="asg-x" data-asg-stop="${esc(a.id)}" aria-label="${esc(t("asgStop"))}" title="${esc(t("asgStop"))}">×</button>`:"")+`</span>`;
   }).join("");
-  return `<section class="card asg-card" aria-labelledby="asgH">
-    <div class="asg-top">
-      <div class="asg-ttl"><h2 id="asgH">${esc(t("asgT"))}</h2><span class="muted">${esc(t("asgS"))}</span></div>
-      ${S.canWrite?`<button type="button" class="btn sm asg-new" id="asgNew">${esc(t("asgNew"))}</button>`:""}
-    </div>
-    ${rows.length?`<ul class="asg-list">${li}</ul>`:""}
+  return `<section class="hx-rp asg-rp" aria-labelledby="asgH">
+    <span class="hx-rp-l" id="asgH">\u{1F4CB} ${esc(t("asgT"))}</span>
+    ${chips||`<span class="hx-rp-n asg-none">${esc(t("asgS"))}</span>`}
+    ${S.canWrite?`<button type="button" class="btn sm" id="asgNew">${esc(t("asgNew"))}</button>`:""}
   </section>`;
 }
 /* نافذة التكليف */
