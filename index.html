@@ -7322,6 +7322,7 @@ function asgTaskIds(a){return Array.isArray(a.tasks)?a.tasks:[]}
 /* كل تكليف سارٍ يشمل هذه المهمة */
 function asgOnTask(id){return asgActive().filter(a=>a.kind==="all"||asgTaskIds(a).includes(id))}
 function asgOpenTasksOf(uid){try{return (S.tasks||[]).filter(x=>x.status!=="done"&&assOf(x).includes(uid))}catch(e){return []}}
+function asgPickable(){try{const own=asgOpenTasksOf(S.me);const r=myRost();const boss=S.isAdmin||!!r.director;if(!boss)return own;const ids=new Set(own.map(x=>x.id));const more=(S.tasks||[]).filter(x=>x.status!=="done"&&!ids.has(x.id));return own.concat(more)}catch(e){return []}}
 
 /* ينتهي وحده: يُقفل التكليف وتُعاد المهام ويُنبَّه الطرفان */
 async function asgExpireDue(){
@@ -7394,7 +7395,7 @@ function asgOpen(){
   const boss=S.isAdmin||!!r.director;
   const ppl=(DIR||[]).filter(p=>p.name&&p.id!==S.me&&(boss||((ro[(p.email||"").toLowerCase()]||{}).team===myTeam)));
   if(!ppl.length){toast(t("asgNoPeople"),true);return}
-  const open=asgOpenTasksOf(S.me);
+  const open=asgOpenTasksOf(S.me), pick=asgPickable();
   let d=$("#asgDlg");
   if(!d){d=document.createElement("dialog");d.id="asgDlg";d.setAttribute("aria-labelledby","asgDT");document.body.appendChild(d)}
   d.style.width="min(560px,calc(100vw - 24px))";
@@ -7406,13 +7407,13 @@ function asgOpen(){
     <fieldset class="asg-kinds"><legend>${esc(t("asgWhat"))}</legend>
       <label class="asg-kind"><input type="radio" name="asgk" value="all" checked>
         <span><b>${esc(t("asgKAll"))}</b><small>${esc(t("asgKAllS",{n:open.length}))}</small></span></label>
-      <label class="asg-kind"><input type="radio" name="asgk" value="one" ${open.length?"":"disabled"}>
+      <label class="asg-kind"><input type="radio" name="asgk" value="one" ${pick.length?"":"disabled"}>
         <span><b>${esc(t("asgKOne"))}</b><small>${esc(t("asgKOneS"))}</small></span></label>
     </fieldset>
     <label class="field asg-pick" id="asgPickWrap" hidden><span>${esc(t("asgPick"))}</span>
-      <select class="input" id="asgPick">${open.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"")}</option>`).join("")}</select></label>
-    <label class="field"><span>${esc(t("asgUntil"))} <b class="req">${esc(t("asgReq"))}</b></span>
-      <input class="input" type="date" id="asgUntil" required min="${esc(todayStr())}" value="${esc(dflt)}"></label>
+      <select class="input" id="asgPick">${pick.map(x=>`<option value="${esc(x.id)}">${esc(x.title||"")}</option>`).join("")}</select></label>
+    <div class="field"><label for="asgUntil"><span>${esc(t("asgUntil"))} <b class="req">${esc(t("asgReq"))}</b></span></label>
+      <input class="input" type="date" id="asgUntil" required min="${esc(todayStr())}" value="${esc(dflt)}"></div>
     <p class="hint asg-hint">${esc(t("asgHint"))}</p>
     <menu class="dlg-act"><button class="btn" value="cancel">${esc(t("cancel"))}</button>
       <button class="btn primary" id="asgSave" value="ok">${esc(t("asgSaveB"))}</button></menu></form>`;
