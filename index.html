@@ -5997,12 +5997,12 @@ function tpHTML(){try{
     const sTxt=st?(lv?t("tpOff"):t(st.l)):t("tpCovered");
     return `<div class="tp-row"><span class="tp-av">${esc((x.name||"?").trim().charAt(0))}</span>
       <span class="tp-nm"><b dir="auto">${esc(x.name||"")}</b>
-        <span class="tp-st"><i class="tp-d ${st?(lv?"tp-off":"tp-away"):"tp-cov"}" aria-hidden="true"></i>${esc(sTxt)}${lo&&lo.to?" \u00B7 "+esc(t("tpUntil",{d:fmtDate(lo.to)})):""}${dep&&dep.until?" \u00B7 "+esc(t("tpUntil",{d:fmtDate(dep.until)})):""}</span></span>
+        <span class="tp-st"><i class="tp-d ${st?(lv?"tp-off":"tp-away"):"tp-cov"}" aria-hidden="true"></i>${esc(sTxt)}${(()=>{const u=(lo&&lo.to)||(dep&&dep.until);return u?" \u00B7 "+esc(t("tpUntil",{d:fmtDate(u)})):""})()}</span></span>
       ${dep?`<span class="tp-sub">\u21C4 ${esc(t("tpDeputy",{n:dirName(dep.to)||""}))}</span>`:""}</div>`;
   }).join(""):`<p class="tp-none">${esc(t("tpNoneOut"))}</p>`;
   return `<details class="tp-det${out.length?" tp-has":""}"><summary class="btn">\u{1F465} ${esc(lbl)}</summary>
     <div class="tp-pop"><div class="tp-top"><h2>${esc(t("tpT"))}</h2><span class="tp-cnt">${esc(t("tpCount",{a:avail,n:ppl.length}))}</span></div>${rows}</div></details>`;
-}catch(e){return ""}}
+}catch(e){try{console.warn("tpHTML",e)}catch(_){} return ""}}
 function renderHome(){const w=$("#homeWrap");if(!w)return;if(!S.hmMonth)S.hmMonth=todayStr().slice(0,7);const T=todayStr(),me=S.me,r=myRost(),hr=new Date().getHours(),first=(meP().name||"").split(" ")[0];
   const all=mineItems(me),open=all.filter(i=>!i.done),late=open.filter(i=>i.due&&i.due<T),todayI=open.filter(i=>i.due===T),prog=open.filter(i=>i.st==="progress"),rev=open.filter(i=>i.st==="review"),wkAgo=dPlus(-7),doneWk=all.filter(i=>i.done&&(i.doneAt||"").slice(0,10)>=wkAgo),doneAll=all.filter(i=>i.done);
   const pct=all.length?Math.round(doneAll.length/all.length*100):0,apN=(()=>{try{return canTeamView()?apprCats().reduce((s,c)=>s+(+c[3]||0),0):(S.approvals||[]).filter(a=>a.by===me&&a.status!=="approved"&&a.status!=="rejected").length}catch(e){return 0}})();
