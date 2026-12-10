@@ -7947,8 +7947,8 @@ function emrReportTab(){
     ${st==="ok"&&rep&&rep.rev?`<p class="emr-rev ok"><b>${esc(t("emrOkBy",{n:dirName(rep.rev.by)||"",d:fmtDate((rep.rev.at||"").slice(0,10))}))}</b>${rep.rev.note?` <span dir="auto">${esc(rep.rev.note)}</span>`:""}</p>`:""}
     <div class="emr-acts">
       ${mine&&S.canWrite&&st!=="ok"&&!S.emrEdit?`<button type="button" class="btn primary" data-emr-edit>✏️ ${esc(t("emrEdit"))}</button>`:""}
-      <button type="button" class="btn" data-emr-dl="word" data-uid="${esc(uid)}">⬇ ${esc(t("emrWord"))}</button>
-      <button type="button" class="btn" data-emr-dl="pdf" data-uid="${esc(uid)}">⬇ ${esc(t("emrPdf"))}</button>
+      <button type="button" class="btn" data-emr-dl="word" data-emr-uid="${esc(uid)}">⬇ ${esc(t("emrWord"))}</button>
+      <button type="button" class="btn" data-emr-dl="pdf" data-emr-uid="${esc(uid)}">⬇ ${esc(t("emrPdf"))}</button>
       ${canSend&&!S.emrEdit?`<button type="button" class="btn primary" data-emr-send>${esc(t(st==="back"?"emrResend":"emrSend",{n:supN}))}</button>`:""}
       ${isRev?`<button type="button" class="btn primary" data-emr-rev="ok" data-id="${esc(rep.id)}">${esc(t("emrApprove"))}</button><button type="button" class="btn" data-emr-rev="back" data-id="${esc(rep.id)}">${esc(t("emrReturn"))}</button>`:""}
     </div>
@@ -8336,7 +8336,7 @@ document.addEventListener("click",async e=>{const c=s=>e.target.closest&&e.targe
   if((b=c("[data-emr-tab]"))){S.recTab=b.dataset.emrTab;S.emrEdit=false;S.emrDraft=null;if(S.recTab!=="report")S.emrUid=null;render();const n=document.getElementById("emrT_"+S.recTab);if(n)n.focus();return}
   if((b=c("[data-rec-add]"))){await recAdd(b.dataset.recAdd);return}
   if((b=c("[data-rec-del]"))){const [k,i]=b.dataset.recDel.split(":");await recDel(k,+i);return}
-  if((b=c("[data-emr-dl]"))){const M=emrModel(b.dataset.uid||S.me,emrCurPer());b.dataset.emrDl==="word"?emrWord(M,b):emrPdf(M,b);return}
+  if((b=c("[data-emr-dl]"))){const M=emrModel(b.dataset.emrUid||S.me,emrCurPer());b.dataset.emrDl==="word"?emrWord(M,b):emrPdf(M,b);return}
   if(c("[data-emr-send]")){await emrSend();return}
   if((b=c("[data-emr-rev]"))){await emrReview(b.dataset.id,b.dataset.emrRev);return}
   if((b=c("[data-emr-req]"))){await emrReqAnswer(b.dataset.id,b.dataset.emrReq);return}
